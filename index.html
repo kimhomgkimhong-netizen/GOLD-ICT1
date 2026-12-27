@@ -2,152 +2,85 @@
 <html lang="km">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ជំនួយការ Gold ICT</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold ICT Pro</title>
 <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f7f5;--fg:#18211f;--mut:#5d6b67;--line:#d3dad6;--gold:#8a6500;--go:#146c43;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root{--bg:#12201d;--fg:#e9efec;--mut:#9db0aa;--line:#2c403b;--gold:#e8b84a;--go:#63d39b;color-scheme:dark}}
+:root{--bg:#0b1020;--card:#151c33;--fg:#eef1fa;--mut:#98a3c0;--line:#293353;--gold:#f0bd4f;--buy:#35d39a;--sell:#ff6b85;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.8 "Kantumruy Pro",sans-serif}
-main{max-width:560px;margin:auto;padding:20px}
-h1{font-size:1.5rem;margin:0}h2{font-size:1.1rem;margin:0 0 10px;color:var(--gold)}
-section{border-top:1px solid var(--line);padding:22px 0}
-#clock{font-size:3rem;font-weight:700;line-height:1.3}
-#zone{font-weight:700}.on{color:var(--go)}
-p{margin:6px 0;color:var(--mut)}
-label{display:block;margin:8px 0}
-input:not([type=checkbox]),textarea,select,button{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
-input[type=checkbox]{width:18px;height:18px;margin-right:8px;accent-color:var(--gold)}
-button{border-color:var(--gold);cursor:pointer;margin-top:8px}
-:focus-visible{outline:2px solid var(--gold)}
-output{display:block;font-weight:700;margin-top:10px}
-li{overflow-wrap:anywhere}
+body{margin:0;background:radial-gradient(circle at top,#1c2547,var(--bg) 60%) fixed;color:var(--fg);font:15px/1.7 "Kantumruy Pro",sans-serif}
+main{max-width:1000px;margin:auto;padding:16px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+header,.wide{grid-column:1/-1}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+h1{margin:0;color:var(--gold)}h2{margin:0 0 8px;font-size:1rem;color:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+#clock{font-weight:700;font-size:1.3rem;text-align:right}#zone{color:var(--mut)}
+#sig{font-size:2rem;font-weight:700}
+#lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+#lv div{background:var(--bg);border-radius:10px;padding:8px}#lv b{display:block;font-size:1.1rem}
+.mut{color:var(--mut)}
+label{display:block;margin:6px 0}
+input:not([type=checkbox]),select,button{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px}
+input[type=checkbox]{accent-color:var(--gold);margin-right:8px}
+button{background:var(--gold);color:var(--bg);font-weight:700;cursor:pointer;margin-top:6px}
+output{font-weight:700;color:var(--gold)}
 </style>
 </head>
 <body>
 <main>
-<h1>ជំនួយការ Gold ICT</h1>
-<section>
-<div id="clock">--:--</div>
-<p>ម៉ោងកម្ពុជា</p>
-<div id="zone"></div>
-<p>Kill zone គិតតាមម៉ោង New York៖ London 2:00–5:00, New York 7:00–10:00</p>
-</section>
-<section>
-<h2>ពិនិត្យ setup មុនចូល</h2>
-<div id="list"></div>
-<output id="score"></output>
-</section>
-<section>
-<h2>គណនា lot size</h2>
-<label>ទុនក្នុង account ($)<input id="bal" type="number" min="0" inputmode="decimal" value="1000"></label>
-<label>ហានិភ័យ (%)<input id="risk" type="number" min="0" step="0.1" inputmode="decimal" value="1"></label>
-<label>ចម្ងាយ stop loss (ដុល្លារនៃតម្លៃ Gold)<input id="sl" type="number" min="0" step="0.1" inputmode="decimal" value="5"></label>
-<output id="lot"></output>
-<p>គិតថា 1 lot = 100 oz។ សូមផ្ទៀងផ្ទាត់ជាមួយ broker របស់អ្នក។</p>
-</section>
-<section>
-<h2>កំណត់ត្រា trade</h2>
-<label>លទ្ធផល<select id="res"><option>ចំណេញ</option><option>ខាត</option><option>ស្មើ</option></select></label>
-<label>កំណត់ចំណាំ<textarea id="note" rows="2"></textarea></label>
-<button id="add">រក្សាទុក trade</button>
-<ul id="log"></ul>
-<p>រក្សាទុកតែក្នុង browser នេះប៉ុណ្ណោះ។</p>
-</section>
-<p>សម្រាប់ការសិក្សា មិនមែនជាដំបូន្មានហិរញ្ញវត្ថុ។ Website នេះមិនមានតម្លៃ Gold ផ្ទាល់ទេ។</p>
+<header><h1>✦ Gold ICT Pro</h1><div><div id="clock"></div><div id="zone"></div></div></header>
+<section class="card wide" id="box"><div id="sig">កំពុងរក signal…</div><div id="lv"></div><p class="mut" id="info"></p></section>
+<section class="card wide" style="padding:0;overflow:hidden"><div class="tradingview-widget-container" style="height:460px"><div class="tradingview-widget-container__widget" style="height:100%"></div>
+<script src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>{"symbol":"OANDA:XAUUSD","interval":"15","timezone":"Asia/Bangkok","theme":"dark","autosize":true}</script></div></section>
+<section class="card"><h2>គណនា lot</h2>
+<label>ទុន ($)<input id="bal" type="number" value="1000"></label>
+<label>ហានិភ័យ (%)<input id="risk" type="number" value="1" step="0.1"></label>
+<label>ចម្ងាយ SL ($)<input id="sl" type="number" value="5" step="0.1"></label>
+<output id="lot"></output><div class="mut">1 lot = 100 oz</div></section>
+<section class="card"><h2>Checklist</h2><div id="list"></div><output id="score"></output></section>
+<section class="card wide"><h2>កំណត់ត្រា trade</h2><select id="res"><option>ចំណេញ</option><option>ខាត</option><option>ស្មើ</option></select><button id="add">រក្សាទុក</button><ul id="log"></ul></section>
+<p class="wide mut">Signal ផ្អែកលើតម្លៃ PAXG ពី Binance ខុសពី XAUUSD បន្តិច។ មិនធានាចំណេញ និងមិនមែនដំបូន្មានហិរញ្ញវត្ថុទេ។</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-function tick(){
-const now=new Date();
-const t=z=>new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
-$('clock').textContent=t('Asia/Phnom_Penh');
-const h=+t('America/New_York').slice(0,2);
-const day=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short'}).format(now);
-const z=day==='Sat'||day==='Sun'?'':h>=2&&h<5?'London':h>=7&&h<10?'New York':'';
-$('zone').textContent=z?'ឥឡូវស្ថិតក្នុង kill zone '+z:'ឥឡូវនៅក្រៅ kill zone';
-$('zone').className=z?'on':'';
+const ny=t=>new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',hourCycle:'h23'}).format(t);
+const inKZ=t=>{const s=ny(t),h=+s.match(/\d+/)[0];return !/Sat|Sun/.test(s)&&((h>=2&&h<5)||(h>=7&&h<10))};
+function tick(){$('clock').textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Phnom_Penh'});$('zone').textContent=inKZ(Date.now())?'🟢 ក្នុង Kill zone':'⚪ ក្រៅ Kill zone'}
+tick();setInterval(tick,1000);
+const get=async i=>{const r=await fetch('https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&limit=500&interval='+i);if(!r.ok)throw 0;return(await r.json()).filter(k=>k[6]<Date.now()).map(k=>({t:k[0],end:k[6],h:+k[2],l:+k[3],c:+k[4]}))};
+async function run(){
+try{
+const[m,H]=await Promise.all([get('15m'),get('1h')]);
+let e=H[0].c;H.forEach(x=>{e+=(x.c-e)*2/51;x.ema=e});
+let B=null,S=null,sig=null,j=0;
+for(let i=20;i<m.length;i++){
+const x=m[i];while(j+1<H.length&&H[j+1].end<x.t)j++;
+const up=H[j].c>H[j].ema,down=H[j].c<H[j].ema;
+const lo=n=>Math.min(...m.slice(i-n,i).map(k=>k.l)),hi=n=>Math.max(...m.slice(i-n,i).map(k=>k.h));
+if(sig){const b=sig.buy;if((b?x.l<=sig.sl:x.h>=sig.sl)||(b?x.h>=sig.tp:x.l<=sig.tp)||i-sig.i>12)sig=null}
+const make=(buy,en,sl)=>({buy,en,sl,tp:en+(en-sl)*2,i});
+if(x.l<lo(20)&&x.c>lo(20))B={i,ext:x.l,mss:hi(5)};
+else if(B){if(x.l<B.ext||i-B.i>12)B=null;else{if(i-B.i>=2&&x.l>m[i-2].h)B.en=x.l;if(x.c>B.mss&&B.en){if(up&&inKZ(x.t))sig=make(true,B.en,B.ext-.5);B=null}}}
+if(x.h>hi(20)&&x.c<hi(20))S={i,ext:x.h,mss:lo(5)};
+else if(S){if(x.h>S.ext||i-S.i>12)S=null;else{if(i-S.i>=2&&x.h<m[i-2].l)S.en=x.h;if(x.c<S.mss&&S.en){if(down&&inKZ(x.t))sig=make(false,S.en,S.ext+.5);S=null}}}
 }
-tick();setInterval(tick,10000);
-const items=['កំណត់ bias ពី Daily / H4 រួច','មាន liquidity sweep','មាន market structure shift នៅ M5','តម្លៃត្រឡប់មក FVG ឬ order block','គោលដៅយ៉ាងតិច 1:2','គ្មានព័ត៌មានធំជិតមកដល់'];
-$('list').innerHTML=items.map(x=>'<label><input type="checkbox">'+x+'</label>').join('');
-function score(){const n=$('list').querySelectorAll(':checked').length;$('score').textContent=n===items.length?'គ្រប់លក្ខខណ្ឌហើយ':'បាន '+n+' / '+items.length+'៖ រង់ចាំសិន';}
-$('list').onchange=score;score();
-function lot(){const r=$('bal').value*$('risk').value/100,s=+$('sl').value;
-$('lot').textContent=r>0&&s>0?'Lot: '+(Math.floor(r/(s*100)*100+1e-9)/100).toFixed(2)+' (ហានិភ័យ $'+r.toFixed(2)+')'+(r/(s*100)<0.01?'៖ តូចជាង 0.01 lot មិនគួរចូលទេ':''):'សូមបំពេញលេខធំជាង 0';}
+const col=sig?(sig.buy?'var(--buy)':'var(--sell)'):'var(--mut)';
+$('sig').textContent=sig?(sig.buy?'▲ BUY LIMIT':'▼ SELL LIMIT'):'⏳ WAIT';
+$('sig').style.color=col;$('box').style.borderColor=col;
+$('lv').innerHTML=sig?[['Entry',sig.en],['SL',sig.sl],['TP',sig.tp]].map(([k,v])=>'<div>'+k+'<b>'+v.toFixed(2)+'</b></div>').join(''):'';
+$('info').textContent='PAXG M15: '+m[m.length-1].c.toFixed(2);
+}catch(err){$('sig').textContent='ទាញតម្លៃមិនបាន';$('lv').innerHTML='';$('info').textContent=''}
+}
+run();setInterval(run,60000);
+function lot(){const r=$('bal').value*$('risk').value/100,s=+$('sl').value;$('lot').textContent=r>0&&s>0?'Lot: '+(Math.floor(r/s+1e-9)/100).toFixed(2):'បំពេញលេខធំជាង 0'}
 ['bal','risk','sl'].forEach(i=>$(i).oninput=lot);lot();
+const items=['Bias H4/Daily','Liquidity sweep','Market structure shift','FVG / Order block','R:R យ៉ាងតិច 1:2','គ្មានព័ត៌មានធំ'];
+$('list').innerHTML=items.map(x=>'<label><input type="checkbox">'+x+'</label>').join('');
+$('list').onchange=()=>{$('score').textContent=$('list').querySelectorAll(':checked').length+' / '+items.length};$('list').onchange();
 let log=[];try{log=JSON.parse(localStorage.getItem('log'))||[]}catch(e){}
-function draw(){$('log').replaceChildren(...log.map(x=>{const li=document.createElement('li');li.textContent=x;return li}));}
-$('add').onclick=()=>{log.unshift(new Date().toLocaleDateString('en-GB')+' '+$('res').value+' '+$('note').value);$('note').value='';try{localStorage.setItem('log',JSON.stringify(log))}catch(e){}draw()};
+function draw(){$('log').replaceChildren(...log.map(x=>{const li=document.createElement('li');li.textContent=x;return li}))}
+$('add').onclick=()=>{log.unshift(new Date().toLocaleDateString('en-GB')+' '+$('res').value);try{localStorage.setItem('log',JSON.stringify(log))}catch(e){}draw()};
 draw();
 </script>
 </body>
 </html>
-<section>
-<h2>Chart Gold ផ្ទាល់</h2>
-<div class="tradingview-widget-container" style="height:420px">
-<div class="tradingview-widget-container__widget" style="height:100%"></div>
-<script src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
-{"symbol":"OANDA:XAUUSD","interval":"15","timezone":"Asia/Bangkok","theme":"dark","autosize":true}
-</script>
-</div>
-</section>
-<div id="sigbox" style="max-width:520px;margin:20px auto;padding:16px;border:2px solid var(--line);border-radius:12px;white-space:pre-line;text-align:center;font-weight:700">កំពុងរក signal…</div>
-<script>
-(()=>{
-const box=document.getElementById('sigbox');
-const get=async i=>{
-  const r=await fetch('https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&limit=500&interval='+i);
-  if(!r.ok) throw 0;
-  return (await r.json()).filter(k=>k[6]<Date.now()).map(k=>({t:k[0],end:k[6],h:+k[2],l:+k[3],c:+k[4]}));
-};
-const inKZ=t=>{
-  const s=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',hourCycle:'h23'}).format(t);
-  const h=+s.match(/\d+/)[0];
-  return !/Sat|Sun/.test(s)&&((h>=2&&h<5)||(h>=7&&h<10));
-};
-async function run(){
-  try{
-    const [m,H]=await Promise.all([get('15m'),get('1h')]);
-    let e=H[0].c;
-    H.forEach(x=>{e+=(x.c-e)*2/51;x.ema=e});
-    let B=null,S=null,sig=null,j=0;
-    for(let i=20;i<m.length;i++){
-      const x=m[i];
-      while(j+1<H.length&&H[j+1].end<x.t) j++;
-      const up=H[j].c>H[j].ema, down=H[j].c<H[j].ema;
-      const lo=n=>Math.min(...m.slice(i-n,i).map(k=>k.l));
-      const hi=n=>Math.max(...m.slice(i-n,i).map(k=>k.h));
-      if(sig){
-        const b=sig.buy;
-        if((b?x.l<=sig.sl:x.h>=sig.sl)||(b?x.h>=sig.tp:x.l<=sig.tp)||i-sig.i>12) sig=null;
-      }
-      const make=(buy,en,sl)=>({buy,en,sl,tp:en+(en-sl)*2,i,t:x.t});
-      if(x.l<lo(20)&&x.c>lo(20)) B={i,ext:x.l,mss:hi(5)};
-      else if(B){
-        if(x.l<B.ext||i-B.i>12) B=null;
-        else{
-          if(i-B.i>=2&&x.l>m[i-2].h) B.en=x.l;
-          if(x.c>B.mss&&B.en){ if(up&&inKZ(x.t)) sig=make(true,B.en,B.ext-0.5); B=null; }
-        }
-      }
-      if(x.h>hi(20)&&x.c<hi(20)) S={i,ext:x.h,mss:lo(5)};
-      else if(S){
-        if(x.h>S.ext||i-S.i>12) S=null;
-        else{
-          if(i-S.i>=2&&x.h<m[i-2].l) S.en=x.h;
-          if(x.c<S.mss&&S.en){ if(down&&inKZ(x.t)) sig=make(false,S.en,S.ext+0.5); S=null; }
-        }
-      }
-    }
-    const price='តម្លៃបិទចុងក្រោយ (PAXG): '+m[m.length-1].c.toFixed(2);
-    box.style.borderColor=sig?(sig.buy?'#1a9c68':'#d63a55'):'var(--line)';
-    box.textContent=sig
-      ?(sig.buy?'🟢 BUY LIMIT':'🔴 SELL LIMIT')+'\nEntry: '+sig.en.toFixed(2)+'\nSL: '+sig.sl.toFixed(2)+'\nTP: '+sig.tp.toFixed(2)+'\nម៉ោង: '+new Date(sig.t+900000).toLocaleTimeString('en-GB')+'\n'+price
-      :'⏳ WAIT: មិនទាន់មាន setup\n'+price;
-  }catch(err){ box.textContent='ទាញតម្លៃមិនបាន សូមសាកម្តងទៀត'; }
-}
-run(); setInterval(run,60000);
-})();
-</script>
