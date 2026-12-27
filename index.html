@@ -93,3 +93,61 @@ draw();
 </script>
 </div>
 </section>
+<div id="sigbox" style="max-width:520px;margin:20px auto;padding:16px;border:2px solid var(--line);border-radius:12px;white-space:pre-line;text-align:center;font-weight:700">កំពុងរក signal…</div>
+<script>
+(()=>{
+const box=document.getElementById('sigbox');
+const get=async i=>{
+  const r=await fetch('https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&limit=500&interval='+i);
+  if(!r.ok) throw 0;
+  return (await r.json()).filter(k=>k[6]<Date.now()).map(k=>({t:k[0],end:k[6],h:+k[2],l:+k[3],c:+k[4]}));
+};
+const inKZ=t=>{
+  const s=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',hourCycle:'h23'}).format(t);
+  const h=+s.match(/\d+/)[0];
+  return !/Sat|Sun/.test(s)&&((h>=2&&h<5)||(h>=7&&h<10));
+};
+async function run(){
+  try{
+    const [m,H]=await Promise.all([get('15m'),get('1h')]);
+    let e=H[0].c;
+    H.forEach(x=>{e+=(x.c-e)*2/51;x.ema=e});
+    let B=null,S=null,sig=null,j=0;
+    for(let i=20;i<m.length;i++){
+      const x=m[i];
+      while(j+1<H.length&&H[j+1].end<x.t) j++;
+      const up=H[j].c>H[j].ema, down=H[j].c<H[j].ema;
+      const lo=n=>Math.min(...m.slice(i-n,i).map(k=>k.l));
+      const hi=n=>Math.max(...m.slice(i-n,i).map(k=>k.h));
+      if(sig){
+        const b=sig.buy;
+        if((b?x.l<=sig.sl:x.h>=sig.sl)||(b?x.h>=sig.tp:x.l<=sig.tp)||i-sig.i>12) sig=null;
+      }
+      const make=(buy,en,sl)=>({buy,en,sl,tp:en+(en-sl)*2,i,t:x.t});
+      if(x.l<lo(20)&&x.c>lo(20)) B={i,ext:x.l,mss:hi(5)};
+      else if(B){
+        if(x.l<B.ext||i-B.i>12) B=null;
+        else{
+          if(i-B.i>=2&&x.l>m[i-2].h) B.en=x.l;
+          if(x.c>B.mss&&B.en){ if(up&&inKZ(x.t)) sig=make(true,B.en,B.ext-0.5); B=null; }
+        }
+      }
+      if(x.h>hi(20)&&x.c<hi(20)) S={i,ext:x.h,mss:lo(5)};
+      else if(S){
+        if(x.h>S.ext||i-S.i>12) S=null;
+        else{
+          if(i-S.i>=2&&x.h<m[i-2].l) S.en=x.h;
+          if(x.c<S.mss&&S.en){ if(down&&inKZ(x.t)) sig=make(false,S.en,S.ext+0.5); S=null; }
+        }
+      }
+    }
+    const price='តម្លៃបិទចុងក្រោយ (PAXG): '+m[m.length-1].c.toFixed(2);
+    box.style.borderColor=sig?(sig.buy?'#1a9c68':'#d63a55'):'var(--line)';
+    box.textContent=sig
+      ?(sig.buy?'🟢 BUY LIMIT':'🔴 SELL LIMIT')+'\nEntry: '+sig.en.toFixed(2)+'\nSL: '+sig.sl.toFixed(2)+'\nTP: '+sig.tp.toFixed(2)+'\nម៉ោង: '+new Date(sig.t+900000).toLocaleTimeString('en-GB')+'\n'+price
+      :'⏳ WAIT: មិនទាន់មាន setup\n'+price;
+  }catch(err){ box.textContent='ទាញតម្លៃមិនបាន សូមសាកម្តងទៀត'; }
+}
+run(); setInterval(run,60000);
+})();
+</script>
